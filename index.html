@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>片想いファインダー（Instagram 公式エクスポート突合）</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #181b22;
+    --panel-2: #1f232c;
+    --border: #2a2f3a;
+    --text: #e8eaf0;
+    --muted: #9aa3b2;
+    --accent: #7c5cff;
+    --accent-2: #4ea1ff;
+    --ok: #35c48a;
+    --warn: #ffb020;
+    --danger: #ff5d5d;
+    --protect: #ffcf4d;
+    --private: #6ec1ff;
+    --radius: 14px;
+    --shadow: 0 8px 30px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #1b2030 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 28px 18px 80px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .2px; }
+  h2 { font-size: 15px; margin: 0 0 12px; color: var(--muted); font-weight: 600; }
+  .lead { color: var(--muted); font-size: 13.5px; margin: 0 0 20px; }
+  .safety {
+    background: linear-gradient(90deg, rgba(53,196,138,.10), rgba(124,92,255,.08));
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--ok);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 22px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .step-title { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 999px;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 700;
+    display: grid; place-items: center; flex: 0 0 auto;
+  }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .field { flex: 1 1 240px; min-width: 220px; }
+  label.lab { display:block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+  input[type="text"] {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--accent-2); }
+  .drop {
+    background: var(--panel-2); border: 1.5px dashed var(--border);
+    border-radius: 12px; padding: 16px; text-align: center; cursor: pointer;
+    transition: border-color .15s, background .15s; font-size: 13px; color: var(--muted);
+  }
+  .drop.ok { border-color: var(--ok); color: var(--text); background: rgba(53,196,138,.06); }
+  .drop.drag { border-color: var(--accent-2); background: rgba(78,161,255,.08); }
+  .drop strong { color: var(--text); display:block; font-size: 13.5px; margin-bottom: 2px; }
+  .drop .fname { color: var(--ok); font-size: 12px; margin-top: 6px; word-break: break-all; }
+  .btn {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    border-radius: 10px; padding: 9px 16px; font-size: 13.5px; cursor: pointer;
+    transition: transform .05s, background .15s, border-color .15s;
+  }
+  .btn:hover { border-color: var(--accent-2); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); border: none; color: #fff; font-weight: 600; }
+  .btn.primary:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; }
+  .stat {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 14px; min-width: 92px;
+  }
+  .stat .n { font-size: 20px; font-weight: 700; }
+  .stat .l { font-size: 11.5px; color: var(--muted); }
+  .stat.oneway .n { color: var(--accent-2); }
+  .stat.sel .n { color: var(--ok); }
+  .toolbar { display:flex; gap:10px; flex-wrap: wrap; align-items:center; margin-bottom: 12px; }
+  .search { flex: 1 1 200px; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .item.protected { border-color: rgba(255,207,77,.5); background: rgba(255,207,77,.06); }
+  .item.checked { border-color: rgba(78,161,255,.55); }
+  .item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent-2); cursor: pointer; }
+  .item input[type="checkbox"]:disabled { cursor: not-allowed; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 999px; flex: 0 0 auto;
+    display: grid; place-items: center; font-weight: 700; color: #fff; font-size: 15px;
+  }
+  .who { flex: 1 1 auto; min-width: 0; }
+  .who a { color: var(--text); text-decoration: none; font-weight: 600; font-size: 14.5px; }
+  .who a:hover { color: var(--accent-2); text-decoration: underline; }
+  .who .sub { font-size: 11.5px; color: var(--muted); word-break: break-all; }
+  .tags { display: flex; gap: 6px; flex: 0 0 auto; }
+  .tag {
+    font-size: 11px; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: transparent; color: var(--muted); user-select: none;
+  }
+  .tag.on.protect { background: rgba(255,207,77,.16); color: var(--protect); border-color: rgba(255,207,77,.5); }
+  .tag.on.priv { background: rgba(110,193,255,.16); color: var(--private); border-color: rgba(110,193,255,.5); }
+  .empty { text-align: center; color: var(--muted); padding: 30px; font-size: 13.5px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    padding: 10px 18px; border-radius: 999px; box-shadow: var(--shadow); font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+  details.help { margin-top: 6px; }
+  details.help summary { cursor: pointer; color: var(--accent-2); font-size: 12.5px; }
+  details.help ol { font-size: 12.5px; color: var(--muted); padding-left: 18px; }
+  code { background: var(--panel-2); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+  .tag.done { background: rgba(53,196,138,.16); color: var(--ok); border-color: rgba(53,196,138,.5); cursor: default; }
+  .item.done { opacity: .6; }
+  .item.done .who a { text-decoration: line-through; }
+  /* 解除ガイド（手動）モーダル */
+  .modal {
+    position: fixed; inset: 0; background: rgba(8,10,14,.72);
+    display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50;
+  }
+  .modal-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    width: 100%; max-width: 460px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border-bottom: 1px solid var(--border); font-weight: 600;
+  }
+  .modal-x { background: transparent; border: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+  #guideStep, #guideDoneView { padding: 18px 16px; }
+  .guide-progress-text { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .guide-bar { height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+  .guide-bar-fill { height: 100%; background: linear-gradient(90deg,var(--accent),var(--accent-2)); width: 0%; transition: width .2s; }
+  .guide-user { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .guide-user a { color: var(--text); font-weight: 700; font-size: 16px; text-decoration: none; }
+  .guide-user a:hover { color: var(--accent-2); text-decoration: underline; }
+  .guide-note { font-size: 12.5px; color: var(--muted); background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 16px; }
+  .guide-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .guide-complete { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 8px; }
+  .guide-complete-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>片想いファインダー</h1>
+  <p class="lead">Instagram 公式のデータエクスポート（自分の「フォロー中」「フォロワー」）を突合し、片想い（自分はフォロー・相手は未フォロー）を抽出します。</p>
+  <div class="safety">
+    このツールは<strong style="color:var(--ok)">自動フォロー解除もBot操作も一切行いません</strong>。読み込むのは自分の端末にあるJSONファイルだけで、Instagramへは通信しません。解除はリンクから手動で行ってください（規約違反・凍結リスクなし）。
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="step-title"><span class="step-num">1</span><h2 style="margin:0">アカウント名（データ分離用）</h2></div>
+    <div class="field" style="max-width:340px">
+      <label class="lab">ログイン中のユーザー名（保護リスト・鍵垢フラグをこの名前で分離保存します）</label>
+      <input type="text" id="account" placeholder="例: my_account" autocomplete="off" />
+    </div>
+    <p class="hint">複数アカウントを使い分ける場合、ここを変えると保護設定が混ざらず安全です。</p>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <div class="step-title"><span class="step-num">2</span><h2 style="margin:0">エクスポートJSONを読み込む</h2></div>
+    <div class="row">
+      <div class="field">
+        <label class="lab">フォロー中（following.json / .html）</label>
+        <div class="drop" id="dropFollowing">
+          <strong>following.json または .html を選択 / ドロップ</strong>
+          クリックまたはドラッグ＆ドロップ（分割時は複数選択可）
+          <div class="fname" id="nameFollowing"></div>
+        </div>
+        <input type="file" id="fileFollowing" accept=".json,application/json,.html,.htm,text/html" multiple hidden />
+      </div>
+      <div class="field">
+        <label class="lab">フォロワー（followers_1.json / .html）</label>
+        <div class="drop" id="dropFollowers">
+          <strong>followers_1.json または .html を選択 / ドロップ</strong>
+          クリックまたはドラッグ＆ドロップ（_2, _3… も複数選択可）
+          <div class="fname" id="nameFollowers"></div>
+        </div>
+        <input type="file" id="fileFollowers" accept=".json,application/json,.html,.htm,text/html" multiple hidden />
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="analyze" disabled>突合して片想いを抽出</button>
+      <span class="hint" id="loadStatus"></span>
+    </div>
+    <details class="help">
+      <summary>エクスポートファイルの入手方法（JSON・HTMLどちらも対応）</summary>
+      <ol>
+        <li>Instagram アプリ → 設定 → アカウントセンター → 「自分の情報とアクセス許可」→「情報をダウンロード」。</li>
+        <li>対象は「フォロワーとフォロー中（connections）」を選ぶ。形式は <code>JSON</code> 推奨だが、<code>HTML</code> でも読み込める。</li>
+        <li>届いたZIPを解凍し、<code>followers_1.json</code>（または <code>.html</code>）と <code>following.json</code>（または <code>.html</code>）を上で読み込む。</li>
+      </ol>
+    </details>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="card" id="resultCard" style="display:none">
+    <div class="step-title"><span class="step-num">3</span><h2 style="margin:0">片想いリスト</h2></div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="statFollowing">0</div><div class="l">フォロー中</div></div>
+      <div class="stat oneway"><div class="n" id="statOneway">0</div><div class="l">片想い</div></div>
+      <div class="stat sel"><div class="n" id="statSelected">0</div><div class="l">選択中</div></div>
+      <div class="stat"><div class="n" id="statProtected">0</div><div class="l">保護</div></div>
+      <div class="stat"><div class="n" id="statPrivate">0</div><div class="l">鍵垢</div></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="selectAll">全選択（表示中・保護/鍵垢除外）</button>
+      <button class="btn ghost" id="deselectAll">全解除</button>
+      <button class="btn" id="copySelected">選択したIDをコピー</button>
+      <button class="btn primary" id="startGuide">解除ガイドを開始</button>
+      <input type="text" class="search" id="search" placeholder="ユーザー名で絞り込み…" autocomplete="off" />
+    </div>
+    <div class="list" id="list"></div>
+    <p class="hint">☆＝保護（全選択でも絶対にチェックされません）／🔒＝鍵垢（全選択の対象外。手動では選択可）。設定はアカウント名ごとに自動保存されます。</p>
+  </div>
+</div>
+
+<!-- 解除ガイド（手動）モーダル -->
+<div class="modal" id="guideModal">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="解除ガイド">
+    <div class="modal-head">
+      <span>解除ガイド（手動）</span>
+      <button class="modal-x" id="guideClose" title="閉じる">×</button>
+    </div>
+    <div id="guideStep">
+      <div class="guide-progress-text" id="guideProgressText"></div>
+      <div class="guide-bar"><div class="guide-bar-fill" id="guideBarFill"></div></div>
+      <div class="guide-user">
+        <div class="avatar" id="guideAvatar"></div>
+        <div style="min-width:0">
+          <a id="guideLink" target="_blank" rel="noopener noreferrer"></a>
+          <div class="sub" id="guideUrl" style="font-size:11.5px;color:var(--muted);word-break:break-all"></div>
+        </div>
+      </div>
+      <div class="guide-note">
+        「プロフィールを開く」で相手のページを新しいタブで開き、画面上で <strong>フォロー中 → フォロー解除</strong> を自分の手で押してください。終わったら「解除した（次へ）」で次に進みます。<br>
+        一度に大量に行うと、あなた自身のアカウントが一時制限される場合があります。無理のない範囲で進めてください。
+      </div>
+      <div class="guide-actions">
+        <button class="btn primary" id="guideOpen">プロフィールを開く</button>
+        <button class="btn" id="guideDone">解除した（次へ）</button>
+        <button class="btn ghost" id="guidePrev">← 前へ</button>
+        <button class="btn ghost" id="guideSkip">スキップ</button>
+      </div>
+    </div>
+    <div id="guideDoneView" style="display:none">
+      <div class="guide-complete">✅ 完了しました</div>
+      <div class="guide-complete-sub" id="guideCompleteSub"></div>
+      <button class="btn primary" id="guideFinish" style="width:100%">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = {
+    following: null, // [{username, url}]
+    followers: null,
+    oneway: [],      // [{username, url, protected, private, done, checked}]
+    guide: { list: [], idx: 0 },
+  };
+
+  var el = function (id) { return document.getElementById(id); };
+
+  function toast(msg) {
+    var t = el("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+
+  function accountKey() {
+    var a = (el("account").value || "default").trim().toLowerCase();
+    return a || "default";
+  }
+  function storeKey(kind) { return "igowf:" + accountKey() + ":" + kind; }
+
+  function loadFlags(kind) {
+    try {
+      var raw = localStorage.getItem(storeKey(kind));
+      if (!raw) return {};
+      var obj = JSON.parse(raw);
+      return (obj && typeof obj === "object") ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveFlags(kind, set) {
+    try { localStorage.setItem(storeKey(kind), JSON.stringify(set)); } catch (e) {}
+  }
+
+  // プロフィールURLからユーザー名を抽出（value欠落レコードの取りこぼし防止）
+  function usernameFromHref(href) {
+    try {
+      var m = String(href).match(/instagram\.com\/([^\/?#]+)/i);
+      return m ? decodeURIComponent(m[1]).trim() : "";
+    } catch (e) { return ""; }
+  }
+
+  // http/https以外（javascript: 等）のスキームを拒否する（XSS対策。細工されたJSONを疑わず信頼しない）
+  function safeUrl(u) {
+    try {
+      var p = new URL(u);
+      return (p.protocol === "https:" || p.protocol === "http:") ? p.href : "";
+    } catch (e) { return ""; }
+  }
+
+  // ---- 公式エクスポートJSONの堅牢なパース ----
+  function extractUsers(json) {
+    var items = [];
+    if (Array.isArray(json)) {
+      items = json;
+    } else if (json && typeof json === "object") {
+      // relationships_following / relationships_follow_requests 等、最初の配列プロパティを採用
+      var keys = Object.keys(json);
+      for (var i = 0; i < keys.length; i++) {
+        if (Array.isArray(json[keys[i]])) { items = json[keys[i]]; break; }
+      }
+    }
+    var users = [];
+    var seen = {};
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      var username = "", url = "";
+      if (it && Array.isArray(it.string_list_data) && it.string_list_data.length) {
+        var v = it.string_list_data[0];
+        var rawHref = v.href || "";
+        username = (v.value || "").trim();
+        if (!username && rawHref) username = usernameFromHref(rawHref);  // value欠落時はURLから補完
+        url = safeUrl(rawHref);  // javascript: 等の危険なスキームはここで排除
+      } else if (typeof it === "string") {
+        username = it.trim();
+      }
+      if (!username) continue;
+      var low = username.toLowerCase();
+      if (seen[low]) continue;
+      seen[low] = true;
+      if (!url) url = "https://www.instagram.com/" + encodeURIComponent(username) + "/";
+      users.push({ username: username, url: url });
+    }
+    return users;
+  }
+
+  // ---- 公式エクスポートHTML（Meta標準テンプレート）のパース ----
+  // クラス名（pam _3-95 等、変動しうる装飾用クラス）には依存せず、
+  // プロフィールへのリンク（href）のみを頼りに抽出する。
+  // following.html は "https://www.instagram.com/_u/ユーザー名" 形式、
+  // followers_1.html は "https://www.instagram.com/ユーザー名" 形式と、書式が異なるため両方に対応する。
+  var IG_HTML_RESERVED_PATHS = { p:1, reel:1, reels:1, tv:1, stories:1, explore:1, accounts:1, direct:1, about:1, legal:1, privacy:1, terms:1, developer:1, business:1, help:1, blog:1, web:1, embed:1, graphql:1, api:1 };
+  function decodeHtmlSeg(s) {
+    try { return decodeURIComponent(s).trim(); } catch (e) { return s.trim(); }
+  }
+  function extractUsersFromHtml(html) {
+    var users = [];
+    try {
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      var anchors = doc.querySelectorAll('a[href*="instagram.com/"]');
+      var seen = {};
+      anchors.forEach(function (a) {
+        var href = a.getAttribute("href") || "";
+        var m = href.match(/instagram\.com\/([^\/?#]+)(?:\/([^\/?#]+))?/i);
+        if (!m) return;
+        var seg1 = m[1] ? decodeHtmlSeg(m[1]) : "";
+        var seg2 = m[2] ? decodeHtmlSeg(m[2]) : "";
+        var username = "";
+        if (seg1.toLowerCase() === "_u" && seg2) {
+          username = seg2;                                            // following.html: /_u/ユーザー名
+        } else if (seg1 && !IG_HTML_RESERVED_PATHS[seg1.toLowerCase()]) {
+          username = seg1;                                            // followers_1.html: /ユーザー名
+        }
+        if (!username) return;
+        var low = username.toLowerCase();
+        if (seen[low]) return;
+        seen[low] = true;
+        users.push({ username: username, url: "https://www.instagram.com/" + encodeURIComponent(username) + "/" });
+      });
+    } catch (e) { /* DOMParser失敗時は空配列を返す */ }
+    return users;
+  }
+
+  // 読み込んだJSONが「フォロー中」「フォロワー」どちらの形式かを推定（取り違え警告用）
+  function guessKind(json) {
+    if (Array.isArray(json)) return "followers";                       // followers_1.json はトップレベル配列
+    if (json && typeof json === "object" && Array.isArray(json.relationships_following)) return "following";
+    return null;
+  }
+  function labelOf(k) { return k === "following" ? "フォロー中" : k === "followers" ? "フォロワー" : ""; }
+
+  // 分割エクスポート（followers_1.json/html, followers_2.json/html …）に対応し、複数ファイルをマージ読み込みする。
+  // JSON/HTMLどちらの形式かはファイル内容の先頭文字で判定する（拡張子だけに頼らない）。
+  function readDataFiles(files, kind, nameEl, dropEl) {
+    var arr = Array.prototype.slice.call(files);
+    if (!arr.length) return;
+    var merged = [], seen = {}, names = [], mismatch = false, pending = arr.length;
+
+    function finalize() {
+      if (!merged.length) {
+        state[kind] = null;
+        nameEl.textContent = "";
+        dropEl.classList.remove("ok");
+        toast("読み込み失敗: 有効なユーザーが見つかりませんでした");
+      } else {
+        state[kind] = merged;
+        nameEl.textContent =
+          (names.length > 1 ? (names[0] + " 他" + (names.length - 1) + "ファイル") : names[0]) +
+          "（合計 " + merged.length + " 件）";
+        dropEl.classList.add("ok");
+        if (mismatch) toast("注意: この欄と形式が違うファイルが混ざっている可能性があります");
+      }
+      refreshAnalyzeBtn();
+    }
+
+    arr.forEach(function (file) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var text = String(reader.result);
+          var head = text.trim().charAt(0);
+          var users;
+          if (head === "{" || head === "[") {
+            var json = JSON.parse(text);
+            var guessed = guessKind(json);
+            if (guessed && guessed !== kind) mismatch = true;  // HTML形式では判定できないため対象外
+            users = extractUsers(json);
+          } else {
+            users = extractUsersFromHtml(text);
+          }
+          users.forEach(function (u) {
+            var low = u.username.toLowerCase();
+            if (!seen[low]) { seen[low] = true; merged.push(u); }  // 重複ユーザーは1件に集約
+          });
+          names.push(file.name);
+        } catch (e) { /* 壊れた/対象外ファイルはスキップして続行 */ }
+        if (--pending === 0) finalize();
+      };
+      reader.onerror = function () { if (--pending === 0) finalize(); };
+      reader.readAsText(file);
+    });
+  }
+
+  function refreshAnalyzeBtn() {
+    var ready = !!(state.following && state.followers);
+    el("analyze").disabled = !ready;
+    el("loadStatus").textContent = ready
+      ? "準備完了。抽出できます。"
+      : "両方のJSONを読み込んでください。";
+  }
+
+  // ---- ドロップ領域のセットアップ ----
+  function setupDrop(dropId, fileId, kind, nameId) {
+    var drop = el(dropId), input = el(fileId), nameEl = el(nameId);
+    drop.addEventListener("click", function () { input.click(); });
+    input.addEventListener("change", function () {
+      if (input.files && input.files.length) readDataFiles(input.files, kind, nameEl, drop);
+    });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("drag"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("drag"); });
+    });
+    drop.addEventListener("drop", function (e) {
+      var fs = e.dataTransfer && e.dataTransfer.files;
+      if (fs && fs.length) readDataFiles(fs, kind, nameEl, drop);
+    });
+  }
+
+  // ---- 突合 ----
+  function analyze() {
+    if (!state.following || !state.followers) return;
+    var followerSet = {};
+    state.followers.forEach(function (u) { followerSet[u.username.toLowerCase()] = true; });
+
+    var protectedSet = loadFlags("protected");
+    var privateSet = loadFlags("private");
+    var doneSet = loadFlags("done");
+
+    state.oneway = state.following
+      .filter(function (u) { return !followerSet[u.username.toLowerCase()]; })
+      .map(function (u) {
+        var low = u.username.toLowerCase();
+        return {
+          username: u.username,
+          url: u.url,
+          protected: !!protectedSet[low],
+          private: !!privateSet[low],
+          done: !!doneSet[low],
+          checked: false,
+        };
+      });
+
+    el("resultCard").style.display = "block";
+    render();
+    el("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function avatarColor(name) {
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+    return "hsl(" + h + ",55%,45%)";
+  }
+
+  function persistFlags() {
+    var prot = {}, priv = {};
+    state.oneway.forEach(function (r) {
+      var low = r.username.toLowerCase();
+      if (r.protected) prot[low] = true;
+      if (r.private) priv[low] = true;
+    });
+    saveFlags("protected", prot);
+    saveFlags("private", priv);
+  }
+
+  function persistDone() {
+    var d = {};
+    state.oneway.forEach(function (r) { if (r.done) d[r.username.toLowerCase()] = true; });
+    saveFlags("done", d);
+  }
+
+  function updateStats() {
+    var sel = 0, prot = 0, priv = 0;
+    state.oneway.forEach(function (r) {
+      if (r.checked) sel++;
+      if (r.protected) prot++;
+      if (r.private) priv++;
+    });
+    el("statFollowing").textContent = state.following ? state.following.length : 0;
+    el("statOneway").textContent = state.oneway.length;
+    el("statSelected").textContent = sel;
+    el("statProtected").textContent = prot;
+    el("statPrivate").textContent = priv;
+  }
+
+  function render() {
+    var q = (el("search").value || "").trim().toLowerCase();
+    var list = el("list");
+    list.innerHTML = "";
+
+    var shown = state.oneway.filter(function (r) {
+      return !q || r.username.toLowerCase().indexOf(q) !== -1;
+    });
+
+    if (!state.oneway.length) {
+      list.innerHTML = '<div class="empty">片想いは見つかりませんでした（全員が相互フォローです）。</div>';
+      updateStats();
+      return;
+    }
+    if (!shown.length) {
+      list.innerHTML = '<div class="empty">「' + q + '」に一致するユーザーはいません。</div>';
+      updateStats();
+      return;
+    }
+
+    var frag = document.createDocumentFragment();
+    shown.forEach(function (r) {
+      var item = document.createElement("div");
+      item.className = "item" + (r.protected ? " protected" : "") + (r.done ? " done" : "") + (r.checked ? " checked" : "");
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = r.checked;
+      cb.disabled = r.protected || r.done; // 保護・解除済み＝チェック不可（誤爆防止）
+      cb.title = r.done ? "解除済み" : (r.protected ? "保護中のため選択できません" : "選択");
+      cb.setAttribute("aria-label", "@" + r.username + " を選択");
+      cb.addEventListener("change", function () {
+        r.checked = cb.checked && !r.protected && !r.done;
+        item.classList.toggle("checked", r.checked);
+        updateStats();
+      });
+
+      var av = document.createElement("div");
+      av.className = "avatar";
+      av.style.background = avatarColor(r.username);
+      av.textContent = r.username.charAt(0).toUpperCase();
+
+      var who = document.createElement("div");
+      who.className = "who";
+      var a = document.createElement("a");
+      var safeHref = safeUrl(r.url);
+      if (safeHref) { a.href = safeHref; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      a.textContent = "@" + r.username;
+      var sub = document.createElement("div");
+      sub.className = "sub";
+      sub.textContent = r.url;
+      who.appendChild(a); who.appendChild(sub);
+
+      var tags = document.createElement("div");
+      tags.className = "tags";
+
+      var tProt = document.createElement("button");
+      tProt.className = "tag protect" + (r.protected ? " on" : "");
+      tProt.textContent = r.protected ? "☆ 保護中" : "☆ 保護";
+      tProt.title = "保護（全選択でも絶対に選択されません）";
+      tProt.addEventListener("click", function () {
+        r.protected = !r.protected;
+        if (r.protected) r.checked = false;
+        persistFlags();
+        render();
+      });
+
+      var tPriv = document.createElement("button");
+      tPriv.className = "tag priv" + (r.private ? " on" : "");
+      tPriv.textContent = r.private ? "🔒 鍵垢" : "🔒 鍵垢?";
+      tPriv.title = "鍵垢フラグ（全選択の対象外）";
+      tPriv.addEventListener("click", function () {
+        r.private = !r.private;
+        persistFlags();
+        render();
+      });
+
+      tags.appendChild(tProt);
+      tags.appendChild(tPriv);
+
+      if (r.done) {
+        var tDone = document.createElement("button");
+        tDone.className = "tag done";
+        tDone.textContent = "✅ 解除済み";
+        tDone.title = "クリックで「解除済み」を取り消します";
+        tDone.style.cursor = "pointer";
+        tDone.addEventListener("click", function () {
+          r.done = false;
+          persistDone();
+          render();
+        });
+        tags.appendChild(tDone);
+      }
+
+      item.appendChild(cb);
+      item.appendChild(av);
+      item.appendChild(who);
+      item.appendChild(tags);
+      frag.appendChild(item);
+    });
+    list.appendChild(frag);
+
+    updateStats();
+  }
+
+  function selectAll() {
+    var q = (el("search").value || "").trim().toLowerCase();
+    state.oneway.forEach(function (r) {
+      var visible = !q || r.username.toLowerCase().indexOf(q) !== -1;
+      // 表示中の行のみ対象。保護・鍵垢・解除済みは強制除外（誤爆防止）
+      if (visible) r.checked = !r.protected && !r.private && !r.done;
+    });
+    render();
+  }
+  function deselectAll() {
+    state.oneway.forEach(function (r) { r.checked = false; });
+    render();
+  }
+
+  function copySelected() {
+    var ids = state.oneway.filter(function (r) { return r.checked; })
+      .map(function (r) { return r.username; });
+    if (!ids.length) { toast("選択中のユーザーがいません"); return; }
+    var text = ids.join("\r\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { toast(ids.length + " 件のIDをコピーしました"); },
+        function () { fallbackCopy(text, ids.length); }
+      );
+    } else {
+      fallbackCopy(text, ids.length);
+    }
+  }
+  function fallbackCopy(text, n) {
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(n + " 件のIDをコピーしました"); }
+    catch (e) { toast("コピーに失敗しました"); }
+    document.body.removeChild(ta);
+  }
+
+  // ---- 解除ガイド（手動・自動操作なし） ----
+  function startGuide() {
+    var sel = state.oneway.filter(function (r) { return r.checked && !r.done; });
+    if (!sel.length) { toast("選択中のユーザーがいません"); return; }
+    state.guide = { list: sel, idx: 0 };
+    el("guideModal").style.display = "flex";
+    el("guideStep").style.display = "block";
+    el("guideDoneView").style.display = "none";
+    renderGuideStep();
+  }
+
+  function renderGuideStep() {
+    var g = state.guide;
+    if (g.idx >= g.list.length) {
+      var doneN = g.list.filter(function (r) { return r.done; }).length;
+      el("guideStep").style.display = "none";
+      el("guideDoneView").style.display = "block";
+      el("guideCompleteSub").textContent =
+        "選択 " + g.list.length + " 件のうち、" + doneN + " 件を「解除済み」にしました。";
+      return;
+    }
+    var r = g.list[g.idx];
+    var doneSoFar = g.list.filter(function (x) { return x.done; }).length;
+    el("guideProgressText").textContent =
+      "選択された " + g.list.length + " 件のうち、" + (g.idx + 1) + " 件目を処理中…（このセッションで解除済み " + doneSoFar + " 件）";
+    el("guideBarFill").style.width = (g.idx / g.list.length * 100) + "%";
+    var av = el("guideAvatar");
+    av.style.background = avatarColor(r.username);
+    av.textContent = r.username.charAt(0).toUpperCase();
+    var link = el("guideLink");
+    link.textContent = "@" + r.username;
+    var guideSafeUrl = safeUrl(r.url);
+    if (guideSafeUrl) link.setAttribute("href", guideSafeUrl); else link.removeAttribute("href");
+    el("guideUrl").textContent = r.url;
+    el("guidePrev").disabled = (g.idx === 0);
+    try { el("guideOpen").focus(); } catch (e) {}
+  }
+
+  function guideOpen() {
+    var r = state.guide.list[state.guide.idx];
+    var u = r && safeUrl(r.url);
+    if (u) window.open(u, "_blank", "noopener");
+  }
+  function guideDone() {
+    var r = state.guide.list[state.guide.idx];
+    if (r) { r.done = true; r.checked = false; persistDone(); }
+    state.guide.idx++;
+    renderGuideStep();
+    render();
+  }
+  function guideSkip() {
+    state.guide.idx++;
+    renderGuideStep();
+  }
+  function guidePrev() {
+    if (state.guide.idx > 0) { state.guide.idx--; renderGuideStep(); }
+  }
+  function closeGuide() {
+    el("guideModal").style.display = "none";
+    render();
+  }
+
+  // ---- 初期化 ----
+  setupDrop("dropFollowing", "fileFollowing", "following", "nameFollowing");
+  setupDrop("dropFollowers", "fileFollowers", "followers", "nameFollowers");
+  el("analyze").addEventListener("click", analyze);
+  el("selectAll").addEventListener("click", selectAll);
+  el("deselectAll").addEventListener("click", deselectAll);
+  el("copySelected").addEventListener("click", copySelected);
+  el("search").addEventListener("input", render);
+  el("startGuide").addEventListener("click", startGuide);
+  el("guideOpen").addEventListener("click", guideOpen);
+  el("guideDone").addEventListener("click", guideDone);
+  el("guideSkip").addEventListener("click", guideSkip);
+  el("guidePrev").addEventListener("click", guidePrev);
+  el("guideClose").addEventListener("click", closeGuide);
+  el("guideFinish").addEventListener("click", closeGuide);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && el("guideModal").style.display === "flex") closeGuide();
+  });
+  refreshAnalyzeBtn();
+})();
+</script>
+</body>
+</html>
