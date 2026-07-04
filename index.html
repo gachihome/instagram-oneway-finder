@@ -164,6 +164,14 @@
   .guide-actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .guide-complete { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 8px; }
   .guide-complete-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 18px; }
+  /* 関係サマリー：割合バー */
+  .rate { margin-top: 4px; }
+  .rate + .rate { margin-top: 10px; }
+  .rate-label { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .rate-bar { height: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .rate-fill { height: 100%; width: 0%; border-radius: 999px; transition: width .2s; }
+  .rate-fill.mutual { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  .rate-fill.oneway { background: var(--accent-2); }
 </style>
 </head>
 <body>
@@ -219,6 +227,26 @@
         <li>届いたZIPを解凍し、<code>followers_1.json</code>（または <code>.html</code>）と <code>following.json</code>（または <code>.html</code>）を上で読み込む。</li>
       </ol>
     </details>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="card" id="summaryCard" style="display:none">
+    <div class="step-title"><h2 style="margin:0">関係サマリー</h2></div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="sumFollowing">0</div><div class="l">フォロー中</div></div>
+      <div class="stat"><div class="n" id="sumFollowers">0</div><div class="l">フォロワー</div></div>
+      <div class="stat"><div class="n" id="sumMutual">0</div><div class="l">相互フォロー</div></div>
+      <div class="stat oneway"><div class="n" id="sumOneway">0</div><div class="l">片想い</div></div>
+      <div class="stat"><div class="n" id="sumFan">0</div><div class="l">ファン（相手だけ）</div></div>
+    </div>
+    <div class="rate">
+      <div class="rate-label" id="sumMutualRateText">相互率 0%</div>
+      <div class="rate-bar"><div class="rate-fill mutual" id="sumMutualRateBar"></div></div>
+    </div>
+    <div class="rate">
+      <div class="rate-label" id="sumOnewayRateText">片想い率 0%</div>
+      <div class="rate-bar"><div class="rate-fill oneway" id="sumOnewayRateBar"></div></div>
+    </div>
   </div>
 
   <!-- RESULTS -->
@@ -290,6 +318,7 @@
     followers: null,
     oneway: [],      // [{username, url, protected, private, done, checked}]
     guide: { list: [], idx: 0 },
+    stats: null,     // 関係サマリー（computeStats() の結果）
   };
 
   var el = function (id) { return document.getElementById(id); };
@@ -523,6 +552,10 @@
     el("resultCard").style.display = "block";
     render();
     el("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+
+    state.stats = computeStats();
+    el("summaryCard").style.display = "block";
+    renderSummary();
   }
 
   function avatarColor(name) {
@@ -560,6 +593,45 @@
     el("statSelected").textContent = sel;
     el("statProtected").textContent = prot;
     el("statPrivate").textContent = priv;
+  }
+
+  // ---- 関係サマリー（集計は端末内のみ。既存の突合と同じく大文字小文字を無視） ----
+  function computeStats() {
+    var followingCount = state.following ? state.following.length : 0;
+    var followersCount = state.followers ? state.followers.length : 0;
+    var followerSet = {}, followingSet = {};
+    (state.followers || []).forEach(function (u) { followerSet[u.username.toLowerCase()] = true; });
+    (state.following || []).forEach(function (u) { followingSet[u.username.toLowerCase()] = true; });
+    var mutualCount = 0;
+    (state.following || []).forEach(function (u) { if (followerSet[u.username.toLowerCase()]) mutualCount++; });
+    var onewayCount = state.oneway.length;
+    var fanCount = 0;
+    (state.followers || []).forEach(function (u) { if (!followingSet[u.username.toLowerCase()]) fanCount++; });
+    var mutualRate = followingCount > 0 ? Math.round(mutualCount / followingCount * 100) : 0;
+    var onewayRate = followingCount > 0 ? Math.round(onewayCount / followingCount * 100) : 0;
+    return {
+      followingCount: followingCount,
+      followersCount: followersCount,
+      mutualCount: mutualCount,
+      onewayCount: onewayCount,
+      fanCount: fanCount,
+      mutualRate: mutualRate,
+      onewayRate: onewayRate,
+    };
+  }
+
+  function renderSummary() {
+    var s = state.stats;
+    if (!s) return;
+    el("sumFollowing").textContent = s.followingCount;
+    el("sumFollowers").textContent = s.followersCount;
+    el("sumMutual").textContent = s.mutualCount;
+    el("sumOneway").textContent = s.onewayCount;
+    el("sumFan").textContent = s.fanCount;
+    el("sumMutualRateText").textContent = "相互率 " + s.mutualRate + "%";
+    el("sumMutualRateBar").style.width = s.mutualRate + "%";
+    el("sumOnewayRateText").textContent = "片想い率 " + s.onewayRate + "%";
+    el("sumOnewayRateBar").style.width = s.onewayRate + "%";
   }
 
   function render() {
